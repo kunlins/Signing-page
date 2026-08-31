@@ -1,0 +1,23 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+.venv/
+venv/
+
+.env
+.env.*
+!.env.example
+
+# Local project records may contain client and signatory information.
+a1_signing.db
+*.db
+
+# Keep the original matter-specific demo only on this computer.
+examples/project_double_demo.json
+
+# Generated signing packs and temporary Office files.
+*.zip
+~$*.docx
+

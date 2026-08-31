@@ -1,0 +1,78 @@
+{
+  "project_name": "Project Example",
+  "issuer_entity_id": "issuer",
+  "issuer_counsel": {"name": "Issuer Counsel", "abbreviation": "IC"},
+  "sponsor_counsel": {"name": "Sponsor Counsel", "abbreviation": "SC"},
+  "represented_side": "issuer",
+  "entities": [
+    {
+      "id": "issuer",
+      "name_en": "EXAMPLE ISSUER LIMITED",
+      "name_cn": "示例发行人有限公司",
+      "entity_type": "issuer"
+    },
+    {
+      "id": "cs1",
+      "name_en": "EXAMPLE HOLDINGS LIMITED",
+      "name_cn": "示例控股有限公司",
+      "entity_type": "controlling_shareholder"
+    }
+  ],
+  "people": [
+    {
+      "id": "p1",
+      "name_en": "Alex Chan",
+      "name_cn": "陈安",
+      "salutation": "Mr.",
+      "title_en": "Chairman of the Board, Executive Director and Chief Executive Officer",
+      "title_cn": "董事会主席、执行董事兼首席执行官",
+      "current_status": "current",
+      "remarks": "",
+      "capacities": [
+        {
+          "role": "issuer_representative",
+          "represented_entity_id": null,
+          "title_en_override": null,
+          "title_cn_override": null
+        },
+        {
+          "role": "executive_director",
+          "represented_entity_id": null,
+          "title_en_override": null,
+          "title_cn_override": null
+        },
+        {
+          "role": "senior_management",
+          "represented_entity_id": null,
+          "title_en_override": null,
+          "title_cn_override": null
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name_en": "Jordan Lee",
+      "name_cn": "李明",
+      "salutation": "Ms.",
+      "title_en": "Director",
+      "title_cn": "董事",
+      "current_status": "current",
+      "remarks": "",
+      "capacities": [
+        {
+          "role": "controlling_shareholder_representative",
+          "represented_entity_id": "cs1",
+          "title_en_override": null,
+          "title_cn_override": null
+        }
+      ]
+    }
+  ],
+  "options": {
+    "include_senior_management_training": false,
+    "include_optional_senior_management_training_confirmation": false,
+    "checklist_title_en": "Signing Master Checklist for A1 Submission",
+    "checklist_title_cn": "提交 A1 申请签字控制表"
+  },
+  "rule_overrides": []
+}
