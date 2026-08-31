@@ -37,6 +37,10 @@ uvicorn app:app --reload --host 127.0.0.1 --port 8000
 
 Open `http://127.0.0.1:8000`.
 
+## GitHub Pages preview
+
+The `docs/` directory is a static, non-confidential interface preview for GitHub Pages. GitHub Pages cannot run the FastAPI backend, so project persistence, rules preview and Word/ZIP generation are disabled there. Run the application locally for the complete workflow.
+
 ## Data model
 
 The logic is organised as:

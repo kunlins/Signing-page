@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A1 Signing Automation</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-logo-frame">
+        <img class="brand-logo" src="./jingtian-gongcheng-logo.png" alt="景天公诚律师事务所 Jingtian &amp; Gongcheng" />
+      </div>
+      <div class="product-heading">
+        <div class="eyebrow">HK IPO WORKFLOW</div>
+        <h1>A1 Signing Automation</h1>
+        <p>项目人员录入、签字规则预览、Master Checklist 与签字包自动生成</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="newProjectBtn" class="secondary">新建项目</button>
+      <button id="saveProjectBtn">保存项目</button>
+    </div>
+  </header>
+
+  <div class="pages-preview-banner" role="status">
+    <strong>GitHub Pages 界面预览</strong>
+    <span>此页面可用于查看和体验输入界面。项目保存、规则预览及 Word/ZIP 生成需要运行本地 FastAPI 后端。</span>
+  </div>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="side-title">已保存项目</div>
+      <div id="projectList" class="project-list"></div>
+    </aside>
+
+    <section class="workspace">
+      <nav class="tabs">
+        <button class="tab active" data-tab="project">1 项目设置</button>
+        <button class="tab" data-tab="entities">2 公司主体</button>
+        <button class="tab" data-tab="people">3 签署人</button>
+        <button class="tab" data-tab="rules">4 规则预览</button>
+        <button class="tab" data-tab="generate">5 生成文件</button>
+      </nav>
+
+      <section id="tab-project" class="panel active">
+        <div class="panel-head">
+          <div>
+            <h2>项目设置</h2>
+            <p>填写项目名称、双方律师及你代表的一方。</p>
+          </div>
+        </div>
+        <div class="form-grid two">
+          <label>Project Name（显示在 Checklist 顶部）<input id="projectName" placeholder="Project Example" /></label>
+          <label>你代表的一方
+            <select id="representedSide">
+              <option value="issuer">公司律师 Issuer Counsel</option>
+              <option value="sponsor">保荐人律师 Sponsor Counsel</option>
+            </select>
+          </label>
+          <label>公司律师名称<input id="issuerCounselName" placeholder="Jingtian & Gongcheng LLP" /></label>
+          <label>公司律师缩写<input id="issuerCounselAbbr" placeholder="JTHK" /></label>
+          <label>保荐人律师名称<input id="sponsorCounselName" placeholder="Sponsor Counsel" /></label>
+          <label>保荐人律师缩写<input id="sponsorCounselAbbr" placeholder="ZLHK" /></label>
+        </div>
+        <div class="switch-row">
+          <label class="switch-label"><input type="checkbox" id="includeSmTraining" /> 将纯高级管理人员加入培训文件</label>
+          <label class="switch-label"><input type="checkbox" id="includeSmTrainingConfirmation" /> 同时生成高级管理人员培训确认函</label>
+        </div>
+        <div class="notice">
+          M103 会保留在 Master Checklist 中。系统不会生成 M103 Word，因为该文件在 A1 递交时由电子系统生成。
+        </div>
+      </section>
+
+      <section id="tab-entities" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>公司主体</h2>
+            <p>先录入发行人，再加入需要由代表人签署的控股股东或其他公司。</p>
+          </div>
+          <button id="addEntityBtn">新增主体</button>
+        </div>
+        <div id="entitiesList" class="stack"></div>
+      </section>
+
+      <section id="tab-people" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>签署人</h2>
+            <p>一个人可以有多个 Capacity；董事身份优先于高管身份，其他身份仍按规则分别触发文件。</p>
+          </div>
+          <button id="addPersonBtn">新增签署人</button>
+        </div>
+        <div id="peopleList" class="stack"></div>
+      </section>
+
+      <section id="tab-rules" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Rules Preview</h2>
+            <p>检查每名签署人自动触发的文件、负责方及份数。</p>
+          </div>
+          <button id="refreshPreviewBtn">刷新预览</button>
+        </div>
+        <div id="validationBox" class="validation"></div>
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead>
+              <tr>
+                <th>编号</th><th>签署人</th><th>身份</th><th>代表主体</th><th>文件</th><th>负责方</th><th>份数</th><th>Scope</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-generate" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>生成文件</h2>
+            <p>Master Checklist 总是完整生成。Signing Pack 可以按公司律师、保荐人律师或双方全部生成。</p>
+          </div>
+        </div>
+        <div class="generate-grid">
+          <div class="generate-card">
+            <span class="tag">DOCX</span>
+            <h3>A1 Signing Master Checklist</h3>
+            <p>按签署人和 Capacity 分组，自动填写 Responsible Party、copies 及通用签字页 variants。</p>
+            <button id="generateChecklistBtn">生成 Checklist</button>
+          </div>
+          <div class="generate-card">
+            <span class="tag">ZIP</span>
+            <h3>My Signing Pack</h3>
+            <p>只生成你当前代表一方负责的签字页，并附完整 Checklist 与 Generation Manifest。</p>
+            <button id="generateMyPackBtn">生成我的签字包</button>
+          </div>
+          <div class="generate-card">
+            <span class="tag">ZIP</span>
+            <h3>Full Signing Pack</h3>
+            <p>生成双方所有签字页。M103 仅保留在 Checklist 中。</p>
+            <button id="generateAllPackBtn" class="secondary">生成完整签字包</button>
+          </div>
+        </div>
+        <div class="zip-preview">
+          <h3>ZIP 结构</h3>
+          <pre>Project Example - A1 signing pages - IC 0901/
+  Project Example - A1 Signing Master Checklist (20260901).docx
+  A. Mr. Alex Chan (陈安)/
+    A6. General signing pages - Issuer Name.docx
+    A9. 董事培训确认函 - Alex Chan 陈安.docx
+    A14. General signing pages - Alex Chan 陈安.docx
+  B. Ms. Jordan Lee (李明)/
+    B1. Project Example - DSM training attendance form.docx
+  Generation Manifest.txt</pre>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <template id="entityTemplate">
+    <div class="card entity-card">
+      <div class="card-head"><strong class="entity-title">公司主体</strong><button class="link danger remove-entity">删除</button></div>
+      <div class="form-grid three">
+        <label>English Name<input class="entity-en" /></label>
+        <label>中文名称<input class="entity-cn" /></label>
+        <label>类型
+          <select class="entity-type"><option value="issuer">发行人</option><option value="controlling_shareholder">控股股东</option><option value="other">其他</option></select>
+        </label>
+      </div>
+    </div>
+  </template>
+
+  <template id="personTemplate">
+    <div class="card person-card">
+      <div class="card-head"><strong class="person-title">签署人</strong><button class="link danger remove-person">删除</button></div>
+      <div class="form-grid person-details">
+        <label>称谓 / Salutation
+          <div class="salutation-fields">
+            <select class="person-salutation">
+              <option value="">请选择</option>
+              <option value="Mr.">Mr.（男）</option>
+              <option value="Ms.">Ms.（女）</option>
+              <option value="Dr.">Dr.</option>
+              <option value="Prof.">Prof.</option>
+              <option value="__other__">其他</option>
+            </select>
+            <input class="person-salutation-other is-hidden" placeholder="请输入其他称谓" />
+          </div>
+        </label>
+        <label>English Name<input class="person-en" /></label>
+        <label>中文姓名<input class="person-cn" /></label>
+        <label>Status<select class="person-status"><option value="current">Current</option><option value="former">Former</option></select></label>
+      </div>
+      <div class="title-builder">
+        <div class="title-builder-head">
+          <div>
+            <strong>发行人职位</strong>
+            <span>可输入中文或英文搜索，并按希望显示的顺序添加。</span>
+          </div>
+          <div class="title-add-row">
+            <input class="person-title-search" placeholder="例如：执行董事 / CEO" autocomplete="off" />
+            <datalist class="person-title-options"></datalist>
+            <button type="button" class="small secondary add-person-title">添加职位</button>
+            <button type="button" class="small secondary show-custom-title">其他职位</button>
+          </div>
+        </div>
+        <div class="custom-title-editor is-hidden">
+          <label>English Title<input class="custom-title-en" placeholder="e.g. Chief Strategy Officer" /></label>
+          <label>中文职位<input class="custom-title-cn" placeholder="例如：首席战略官" /></label>
+          <button type="button" class="small save-custom-title">新增并使用</button>
+          <button type="button" class="small link cancel-custom-title">取消</button>
+        </div>
+        <div class="selected-titles"></div>
+        <div class="title-preview">
+          <div><span>English Title</span><strong class="title-preview-en">尚未选择</strong></div>
+          <div><span>中文职位</span><strong class="title-preview-cn">尚未选择</strong></div>
+        </div>
+        <input type="hidden" class="person-title-en" />
+        <input type="hidden" class="person-title-cn" />
+      </div>
+      <div class="capacity-zone">
+        <div class="capacity-title-row"><strong>Capacities</strong><button class="small add-capacity">新增身份</button></div>
+        <div class="capacities"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="capacityTemplate">
+    <div class="capacity-row">
+      <select class="capacity-role">
+        <option value="issuer_representative">代表发行人</option>
+        <option value="executive_director">执行董事</option>
+        <option value="non_executive_director">非执行董事</option>
+        <option value="independent_non_executive_director">独立非执行董事</option>
+        <option value="senior_management">高级管理人员</option>
+        <option value="joint_company_secretary">联席公司秘书</option>
+        <option value="controlling_shareholder_representative">控股股东代表</option>
+        <option value="former_director">离任董事</option>
+      </select>
+      <select class="capacity-entity"><option value="">选择代表主体</option></select>
+      <input class="capacity-title-en" placeholder="Capacity-specific title (optional)" />
+      <input class="capacity-title-cn" placeholder="该身份对应职位（可选）" />
+      <button class="link danger remove-capacity">删除</button>
+    </div>
+  </template>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
