@@ -2,7 +2,6 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 
-let currentProjectId = null;
 let projectCustomTitles = [];
 
 const BUILTIN_TITLES = [
@@ -237,7 +236,6 @@ function collectProject(){
     }))
   }));
   return {
-    id:currentProjectId,
     project_name:$('#projectName').value.trim(), issuer_entity_id:issuer?.id||'',
     issuer_counsel:{name:$('#issuerCounselName').value.trim(),abbreviation:$('#issuerCounselAbbr').value.trim()},
     sponsor_counsel:{name:$('#sponsorCounselName').value.trim(),abbreviation:$('#sponsorCounselAbbr').value.trim()},
@@ -270,41 +268,15 @@ function validateProject(p){
 async function refreshPreview(){
   const project=collectProject(); const issues=validateProject(project); const box=$('#validationBox');
   box.innerHTML=issues.length?issues.map(x=>`<div class="item warn">${escapeHtml(x)}</div>`).join(''):'<div class="item ok">规则校验通过。Former Director 会固定触发 DDQ 与 background/litigation confirmation。纯高级管理人员默认不会触发董事培训文件。</div>';
-  const res=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
-  if(!res.ok){toast('规则预览失败');return}
-  const data=await res.json();
   const tbody=$('#previewTable tbody'); tbody.innerHTML='';
-  data.rows.forEach(r=>{
+  BrowserDocgen.a1PreviewRows(project).forEach(r=>{
     const tr=document.createElement('tr');
     tr.innerHTML=`<td><strong>${escapeHtml(r.checklist_ref)}</strong></td><td>${escapeHtml(r.person_name_en)}<br>${escapeHtml(r.person_name_cn)}</td><td>${escapeHtml(ROLE_LABEL[r.role]||r.role)}</td><td>${escapeHtml(r.entity_name_en||r.entity_name_cn||'')}</td><td>${escapeHtml(r.document_name_cn)}<br><span class="muted">${escapeHtml(r.document_name_en)}</span>${r.note_cn?`<br><em>${escapeHtml(r.note_cn)}</em>`:''}</td><td>${escapeHtml(r.responsible_side==='issuer'?($('#issuerCounselAbbr').value||'Issuer Counsel'):($('#sponsorCounselAbbr').value||'Sponsor Counsel'))}</td><td>${r.copies}</td><td>${escapeHtml(r.scope)}</td>`;
     tbody.append(tr);
   });
 }
-
-async function saveProject(){
-  const project=collectProject();
-  const res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
-  if(!res.ok){toast('保存失败');return}
-  const saved=await res.json(); currentProjectId=saved.id; toast('项目已保存'); loadProjectList();
-}
-async function loadProjectList(){
-  const res=await fetch('/api/projects'); const rows=await res.json();
-  $('#projectList').innerHTML=rows.map(p=>`<div class="project-item" data-id="${p.id}"><div class="name">${escapeHtml(p.project_name)}</div><div class="time">${escapeHtml(new Date(p.updated_at).toLocaleString())}</div></div>`).join('');
-  $$('.project-item').forEach(el=>el.onclick=()=>loadProject(el.dataset.id));
-}
-async function loadProject(id){
-  const res=await fetch(`/api/projects/${id}`); if(!res.ok)return; const p=await res.json(); currentProjectId=p.id;
-  $('#projectName').value=p.project_name||''; $('#representedSide').value=p.represented_side||'issuer';
-  $('#issuerCounselName').value=p.issuer_counsel?.name||''; $('#issuerCounselAbbr').value=p.issuer_counsel?.abbreviation||'';
-  $('#sponsorCounselName').value=p.sponsor_counsel?.name||''; $('#sponsorCounselAbbr').value=p.sponsor_counsel?.abbreviation||'';
-  $('#includeSmTraining').checked=!!p.options?.include_senior_management_training; $('#includeSmTrainingConfirmation').checked=!!p.options?.include_optional_senior_management_training_confirmation;
-  projectCustomTitles=(p.custom_titles||[]).map(normalizedTitle);
-  $('#entitiesList').innerHTML=''; (p.entities||[]).forEach(addEntity);
-  $('#peopleList').innerHTML=''; (p.people||[]).forEach(addPerson);
-  switchTab('project'); toast('项目已载入');
-}
 function newProject(){
-  currentProjectId=null; $('#projectName').value=''; $('#representedSide').value='issuer';
+  $('#projectName').value=''; $('#representedSide').value='issuer';
   projectCustomTitles=[];
   $('#issuerCounselName').value=''; $('#issuerCounselAbbr').value='JTHK'; $('#sponsorCounselName').value=''; $('#sponsorCounselAbbr').value='ZLHK';
   $('#includeSmTraining').checked=false; $('#includeSmTrainingConfirmation').checked=false;
@@ -312,40 +284,26 @@ function newProject(){
   addEntity({name_en:'',name_cn:'',entity_type:'issuer'}); switchTab('project');
 }
 
-function responseFilename(res, fallback){
-  const disposition=res.headers.get('Content-Disposition')||'';
-  const encoded=disposition.match(/filename\*=UTF-8''([^;]+)/i);
-  if(encoded){try{return decodeURIComponent(encoded[1])}catch(_){}}
-  const plain=disposition.match(/filename="?([^";]+)"?/i);
-  return plain?.[1]||fallback;
-}
-
-async function downloadEndpoint(url, fallbackFilename){
+async function generateFile(kind,side='all'){
   const project=collectProject(); const issues=validateProject(project); if(issues.length){switchTab('rules');toast('请先处理规则校验提示');return;}
   toast('正在生成文件');
-  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
-  if(!res.ok){toast('生成失败');return}
-  const blob=await res.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=responseFilename(res,fallbackFilename); document.body.append(a); a.click(); const href=a.href; a.remove(); setTimeout(()=>URL.revokeObjectURL(href),1000); toast('文件已生成');
+  try{
+    if(kind==='checklist'){
+      const blob=await BrowserDocgen.documentBlob(BrowserDocgen.a1Checklist(project));
+      BrowserDocgen.saveBlob(blob,BrowserDocgen.a1ChecklistFilename(project));
+    }else{
+      const blob=await BrowserDocgen.a1PackBlob(project,side);
+      BrowserDocgen.saveBlob(blob,`${BrowserDocgen.a1PackRoot(project,side)}.zip`);
+    }
+    toast('文件已在浏览器中生成');
+  }catch(error){console.error(error);toast('生成失败，请刷新页面后重试');}
 }
 
-function escapeHtml(s=''){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function escapeHtml(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
 
-$('#addEntityBtn').onclick=()=>addEntity(); $('#addPersonBtn').onclick=()=>addPerson(); $('#newProjectBtn').onclick=newProject; $('#saveProjectBtn').onclick=saveProject; $('#refreshPreviewBtn').onclick=refreshPreview;
-$('#generateChecklistBtn').onclick=()=>downloadEndpoint('/api/generate/checklist','A1 Signing Master Checklist.docx');
-$('#generateMyPackBtn').onclick=()=>downloadEndpoint(`/api/generate/pack?side=${$('#representedSide').value}`,'A1 signing pages.zip');
-$('#generateAllPackBtn').onclick=()=>downloadEndpoint('/api/generate/pack?side=all','A1 signing pages - ALL.zip');
+$('#addEntityBtn').onclick=()=>addEntity(); $('#addPersonBtn').onclick=()=>addPerson(); $('#newProjectBtn').onclick=newProject; $('#refreshPreviewBtn').onclick=refreshPreview;
+$('#generateChecklistBtn').onclick=()=>generateFile('checklist');
+$('#generateMyPackBtn').onclick=()=>generateFile('pack',$('#representedSide').value);
+$('#generateAllPackBtn').onclick=()=>generateFile('pack','all');
 
-function activateStaticPagesPreview(){
-  const backendButtons=['saveProjectBtn','refreshPreviewBtn','generateChecklistBtn','generateMyPackBtn','generateAllPackBtn','convertWordToPdfBtn'];
-  backendButtons.forEach(id=>{
-    const button=document.getElementById(id);
-    if(!button)return;
-    button.disabled=true;
-    button.title='此功能需要本地 FastAPI 后端';
-  });
-  const converterInput=$('#wordToPdfInput');
-  if(converterInput){converterInput.disabled=true;}
-  $('#projectList').innerHTML='<div class="project-item"><div class="name">GitHub Pages 预览模式</div><div class="time">不保存项目资料</div></div>';
-}
-
-newProject(); activateStaticPagesPreview();
+newProject();

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>长董事会所需签字包</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-logo-frame">
+        <img class="brand-logo" src="./jingtian-gongcheng-logo.png" alt="景天公诚律师事务所 Jingtian &amp; Gongcheng" />
+      </div>
+      <div class="product-heading">
+        <div class="eyebrow">HK IPO WORKFLOW</div>
+        <h1>Long Board Signing Automation</h1>
+        <p>长董事会所需 Checklist、中介分工、签署份数与 Word 签字包</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="mode-switch" aria-label="工作流切换">
+        <a class="mode-link" href="./">A1 签字页</a>
+        <a class="mode-link active" href="./longboard.html">长董事会签字页</a>
+      </div>
+      <button id="newProjectBtn" class="secondary">清空重填</button>
+    </div>
+  </header>
+
+  <div class="pages-preview-banner" role="status">
+    <strong>纯浏览器版</strong>
+    <span>项目资料不会上传或保存；刷新、关闭页面或点击“清空重填”后，当前输入会清空。Word 和 ZIP 在浏览器中生成。</span>
+  </div>
+
+  <main class="layout">
+    <section class="workspace longboard-workspace">
+      <nav class="tabs longboard-tabs">
+        <button class="tab active" data-tab="project">1 项目设置</button>
+        <button class="tab" data-tab="subjects">2 主体与签署人</button>
+        <button class="tab" data-tab="documents">3 文件清单</button>
+        <button class="tab" data-tab="preview">4 检查预览</button>
+        <button class="tab" data-tab="generate">5 生成文件</button>
+      </nav>
+
+      <section id="tab-project" class="panel active">
+        <div class="panel-head"><div><h2>项目设置</h2><p>这里管理长董事会所需的完整签字文件；每份文件再单独标注负责中介。</p></div></div>
+        <div class="form-grid three"><label>Project Name<input id="projectName" placeholder="Project Example" /></label></div>
+        <h3 class="subheading">中介机构</h3>
+        <div class="form-grid three">
+          <label>公司律师<input id="issuerCounsel" placeholder="Issuer Counsel" /></label>
+          <label>公司律师缩写<input id="issuerCounselAbbr" placeholder="例如：CC" /></label>
+          <label>保荐人律师<input id="sponsorCounsel" value="Jingtian &amp; Gongcheng LLP" /></label>
+          <label>保荐人律师缩写<input id="sponsorCounselAbbr" value="JTHK" /></label>
+          <label>审计师<input id="auditor" value="EY" /></label>
+          <label>公司境外律师<input id="overseasCounsel" placeholder="例如：达维" /></label>
+          <label>股份登记处<input id="shareRegistrar" value="Computershare" /></label>
+          <label>收款银行<input id="receivingBank" /></label>
+          <label>其他负责方<input id="otherParty" /></label>
+        </div>
+        <div id="catalogueDescription" class="notice">文件清单综合两个长董事会样本，覆盖公司律师、保荐人律师、审计师、股份登记处等负责的文件。份数及项目特有文件仍需逐项核对。</div>
+      </section>
+
+      <section id="tab-subjects" class="panel">
+        <div class="panel-head"><div><h2>主体与签署人</h2><p>发行人和公司控股股东选择“公司”；自然人董事、高管、公司秘书或个人控股股东选择“个人”。一个人可勾选多个身份。</p></div><button id="addSubjectBtn">新增主体／签署人</button></div>
+        <div id="subjectsList" class="stack"></div>
+      </section>
+
+      <section id="tab-documents" class="panel wide-panel">
+        <div class="panel-head">
+          <div><h2>文件清单</h2><p>编号会直接用于 Word 文件名。取消“生成 Word”后，该项仍会显示在 Checklist。</p></div>
+          <div class="button-row"><button id="showSponsorDocsBtn" class="secondary">只看保荐人律师</button><button id="showIssuerDocsBtn" class="secondary">只看公司律师</button><button id="showAllDocsBtn" class="secondary">显示全部</button><button id="addDocumentBtn">新增文件</button></div>
+        </div>
+        <div class="table-wrap document-editor-wrap">
+          <table class="document-editor"><thead><tr><th>启用</th><th>编号</th><th>分类</th><th>文件名（中／英）</th><th>适用对象</th><th>份数</th><th>负责方</th><th>生成 Word</th><th>模板</th><th>用途与备注</th><th></th></tr></thead><tbody id="documentsBody"></tbody></table>
+        </div>
+      </section>
+
+      <section id="tab-preview" class="panel wide-panel">
+        <div class="panel-head"><div><h2>检查预览</h2><p>这里按实际适用的公司或个人展开，便于确认是否漏项或重复。</p></div><button id="refreshPreviewBtn">刷新预览</button></div>
+        <div id="validationBox" class="validation"></div><div class="summary-strip" id="previewSummary"></div>
+        <div class="table-wrap"><table><thead><tr><th>编号</th><th>分类</th><th>文件</th><th>主体／签署人</th><th>份数</th><th>负责方</th><th>Word</th><th>备注</th></tr></thead><tbody id="previewBody"></tbody></table></div>
+      </section>
+
+      <section id="tab-generate" class="panel">
+        <div class="panel-head"><div><h2>生成文件</h2><p>Checklist 会列出所有启用项目及负责方；签字包会合并生成长董事会所需的全部已配置 Word 签字页。</p></div></div>
+        <div class="generate-grid">
+          <div class="generate-card"><span class="tag">DOCX</span><h3>长董事会 Checklist</h3><p>横向七列表格，明确显示适用主体、份数、文件用途、负责方和备注。</p><button id="generateChecklistBtn">生成 Checklist</button></div>
+          <div class="generate-card"><span class="tag">ZIP</span><h3>长董事会所需签字包</h3><p>不按律师方过滤，生成所有已启用且已配置模板的签字页，文件名沿用 Checklist 编号。</p><button id="generateFullPackBtn">生成完整签字包</button></div>
+        </div>
+        <div class="zip-preview"><h3>文件包命名示例</h3><pre>Project Example - Long Board signing pages - 0902/
+  Project Example - Long Board Signature Page Checklist (20260902).docx
+  A. 公司/
+    2. Project Example - Verification notes signature pages - Issuer Limited (8份).docx
+  B. 董事、高管及公司秘书/
+    A. Alex Chan 陈安/
+      2. Project Example - Verification notes signature pages - Alex Chan 陈安 (8份).docx</pre></div>
+      </section>
+    </section>
+  </main>
+
+  <template id="subjectTemplate">
+    <div class="card subject-card">
+      <div class="card-head"><strong class="subject-title">主体／签署人</strong><button class="link danger remove-subject">删除</button></div>
+      <div class="form-grid four">
+        <label>类型<select class="subject-type"><option value="individual">个人</option><option value="corporate">公司</option></select></label>
+        <label>English Name<input class="subject-en" /></label><label>中文名称／姓名<input class="subject-cn" /></label>
+        <label>称谓（个人）<select class="subject-salutation"><option value="">请选择</option><option value="Mr.">Mr.</option><option value="Ms.">Ms.</option><option value="Dr.">Dr.</option></select></label>
+        <label class="corporate-only">公司签署人英文姓名<input class="signer-en" /></label><label class="corporate-only">公司签署人中文姓名<input class="signer-cn" /></label>
+        <label>English Title<input class="title-en" /></label><label>中文职位<input class="title-cn" /></label>
+      </div>
+      <div class="role-picker"><strong>身份／适用范围</strong><div class="role-options">
+        <label><input type="checkbox" value="issuer" />发行人</label><label><input type="checkbox" value="executive_director" />执行董事</label><label><input type="checkbox" value="non_executive_director" />非执行董事</label><label><input type="checkbox" value="independent_non_executive_director" />独立非执行董事</label><label><input type="checkbox" value="chief_executive_officer" />CEO</label><label><input type="checkbox" value="chief_financial_officer" />CFO</label><label><input type="checkbox" value="senior_management" />高级管理人员</label><label><input type="checkbox" value="company_secretary" />公司秘书</label><label><input type="checkbox" value="controlling_shareholder" />控股股东</label>
+      </div></div>
+    </div>
+  </template>
+
+  <div id="toast" class="toast"></div>
+  <script src="./vendor/docx-9.6.1.iife.js"></script>
+  <script src="./vendor/jszip-3.10.1.min.js"></script>
+  <script src="./longboard-catalogue.js"></script>
+  <script src="./browser-docgen.js"></script>
+  <script src="./longboard.js"></script>
+</body>
+</html>

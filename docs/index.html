@@ -19,22 +19,20 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="newProjectBtn" class="secondary">新建项目</button>
-      <button id="saveProjectBtn">保存项目</button>
+      <div class="mode-switch" aria-label="工作流切换">
+        <a class="mode-link active" href="./">A1 签字页</a>
+        <a class="mode-link" href="./longboard.html">长董事会签字页</a>
+      </div>
+      <button id="newProjectBtn" class="secondary">清空重填</button>
     </div>
   </header>
 
   <div class="pages-preview-banner" role="status">
-    <strong>GitHub Pages 界面预览</strong>
-    <span>此页面可用于查看和体验输入界面。项目保存、规则预览及 Word/ZIP 生成需要运行本地 FastAPI 后端。</span>
+    <strong>纯浏览器版</strong>
+    <span>项目资料不会上传或保存；刷新、关闭页面或点击“清空重填”后，当前输入会清空。Word 和 ZIP 在浏览器中生成。</span>
   </div>
 
   <main class="layout">
-    <aside class="sidebar">
-      <div class="side-title">已保存项目</div>
-      <div id="projectList" class="project-list"></div>
-    </aside>
-
     <section class="workspace">
       <nav class="tabs">
         <button class="tab active" data-tab="project">1 项目设置</button>
@@ -133,7 +131,7 @@
           <div class="generate-card">
             <span class="tag">ZIP</span>
             <h3>My Signing Pack</h3>
-            <p>只生成你当前代表一方负责的签字页，并附完整 Checklist 与 Generation Manifest。</p>
+            <p>只生成你当前代表一方负责的签字页，并附完整 Checklist。</p>
             <button id="generateMyPackBtn">生成我的签字包</button>
           </div>
           <div class="generate-card">
@@ -141,19 +139,6 @@
             <h3>Full Signing Pack</h3>
             <p>生成双方所有签字页。M103 仅保留在 Checklist 中。</p>
             <button id="generateAllPackBtn" class="secondary">生成完整签字包</button>
-          </div>
-          <div class="generate-card converter-card">
-            <span class="tag">PDF</span>
-            <h3>Word 签字包转 PDF</h3>
-            <p>选择单个 Word，或选择包含多个 Word 的 ZIP。系统会在本机转换，并保留原有文件夹和文件名结构。</p>
-            <label class="file-picker" for="wordToPdfInput">
-              <span>选择 DOCX 或 ZIP</span>
-              <input id="wordToPdfInput" type="file" accept=".docx,.zip" />
-            </label>
-            <div id="wordToPdfFileName" class="selected-file">GitHub Pages 预览不处理本地文件</div>
-            <button id="convertWordToPdfBtn" disabled>一键转换并下载</button>
-            <div id="wordToPdfStatus" class="conversion-status warn">请运行本地网站使用转换功能。</div>
-            <div class="conversion-note">适用于本网站生成的签字包；转换完成后请抽查分页。</div>
           </div>
         </div>
         <div class="zip-preview">
@@ -165,8 +150,7 @@
     A9. 董事培训确认函 - Alex Chan 陈安.docx
     A14. General signing pages - Alex Chan 陈安.docx
   B. Ms. Jordan Lee (李明)/
-    B1. Project Example - DSM training attendance form.docx
-  Generation Manifest.txt</pre>
+    B1. Project Example - DSM training attendance form.docx</pre>
         </div>
       </section>
     </section>
@@ -260,6 +244,9 @@
   </template>
 
   <div id="toast" class="toast"></div>
+  <script src="./vendor/docx-9.6.1.iife.js"></script>
+  <script src="./vendor/jszip-3.10.1.min.js"></script>
+  <script src="./browser-docgen.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
