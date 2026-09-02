@@ -19,6 +19,10 @@
       </div>
     </div>
     <div class="top-actions">
+      <div class="mode-switch" aria-label="工作流切换">
+        <a class="mode-link active" href="/">A1 签字页</a>
+        <a class="mode-link" href="/long-board">长董事会签字页</a>
+      </div>
       <button id="newProjectBtn" class="secondary">新建项目</button>
       <button id="saveProjectBtn">保存项目</button>
     </div>
@@ -136,6 +140,19 @@
             <h3>Full Signing Pack</h3>
             <p>生成双方所有签字页。M103 仅保留在 Checklist 中。</p>
             <button id="generateAllPackBtn" class="secondary">生成完整签字包</button>
+          </div>
+          <div class="generate-card converter-card">
+            <span class="tag">PDF</span>
+            <h3>Word 签字包转 PDF</h3>
+            <p>选择单个 Word，或选择包含多个 Word 的 ZIP。系统会在本机转换，并保留原有文件夹和文件名结构。</p>
+            <label class="file-picker" for="wordToPdfInput">
+              <span>选择 DOCX 或 ZIP</span>
+              <input id="wordToPdfInput" type="file" accept=".docx,.zip" />
+            </label>
+            <div id="wordToPdfFileName" class="selected-file">尚未选择文件</div>
+            <button id="convertWordToPdfBtn" disabled>一键转换并下载</button>
+            <div id="wordToPdfStatus" class="conversion-status">正在检测本机转换服务…</div>
+            <div class="conversion-note">适用于本网站生成的签字包；转换完成后请抽查分页。旧 Word 如依靠空行分页，版式可能变化。</div>
           </div>
         </div>
         <div class="zip-preview">

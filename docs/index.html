@@ -142,6 +142,19 @@
             <p>生成双方所有签字页。M103 仅保留在 Checklist 中。</p>
             <button id="generateAllPackBtn" class="secondary">生成完整签字包</button>
           </div>
+          <div class="generate-card converter-card">
+            <span class="tag">PDF</span>
+            <h3>Word 签字包转 PDF</h3>
+            <p>选择单个 Word，或选择包含多个 Word 的 ZIP。系统会在本机转换，并保留原有文件夹和文件名结构。</p>
+            <label class="file-picker" for="wordToPdfInput">
+              <span>选择 DOCX 或 ZIP</span>
+              <input id="wordToPdfInput" type="file" accept=".docx,.zip" />
+            </label>
+            <div id="wordToPdfFileName" class="selected-file">GitHub Pages 预览不处理本地文件</div>
+            <button id="convertWordToPdfBtn" disabled>一键转换并下载</button>
+            <div id="wordToPdfStatus" class="conversion-status warn">请运行本地网站使用转换功能。</div>
+            <div class="conversion-note">适用于本网站生成的签字包；转换完成后请抽查分页。</div>
+          </div>
         </div>
         <div class="zip-preview">
           <h3>ZIP 结构</h3>

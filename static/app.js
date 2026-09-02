@@ -4,6 +4,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toStr
 
 let currentProjectId = null;
 let projectCustomTitles = [];
+let pdfConversionAvailable = false;
 
 const BUILTIN_TITLES = [
   {id:'chairman', title_en:'Chairman', title_cn:'主席'},
@@ -325,7 +326,57 @@ async function downloadEndpoint(url, fallbackFilename){
   toast('正在生成文件');
   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
   if(!res.ok){toast('生成失败');return}
-  const blob=await res.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=responseFilename(res,fallbackFilename); document.body.append(a); a.click(); const href=a.href; a.remove(); setTimeout(()=>URL.revokeObjectURL(href),1000); toast('文件已生成');
+  const blob=await res.blob(); saveDownload(blob,responseFilename(res,fallbackFilename)); toast('文件已生成');
+}
+
+function saveDownload(blob,filename){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.append(a); a.click();
+  const href=a.href; a.remove(); setTimeout(()=>URL.revokeObjectURL(href),1000);
+}
+
+async function responseErrorMessage(res){
+  try{
+    const data=await res.json();
+    if(data?.detail)return data.detail;
+  }catch(_){}
+  return `转换失败（${res.status}）`;
+}
+
+async function refreshWordToPdfStatus(){
+  const status=$('#wordToPdfStatus'); const button=$('#convertWordToPdfBtn');
+  try{
+    const res=await fetch('/api/convert/word-to-pdf/status');
+    if(!res.ok)throw new Error('status unavailable');
+    const data=await res.json(); pdfConversionAvailable=!!data.available;
+    status.textContent=data.message||''; status.className=`conversion-status ${data.available?'ok':'warn'}`;
+  }catch(_){
+    pdfConversionAvailable=false; status.textContent='无法连接本机转换服务，请确认网站后端已经启动。'; status.className='conversion-status warn';
+  }
+  button.disabled=!pdfConversionAvailable||!$('#wordToPdfInput').files.length;
+}
+
+async function convertWordToPdf(){
+  const input=$('#wordToPdfInput'); const button=$('#convertWordToPdfBtn'); const status=$('#wordToPdfStatus');
+  const file=input.files[0];
+  if(!file){toast('请先选择 DOCX 或 ZIP');return;}
+  if(!pdfConversionAvailable){toast('本机转换服务不可用');return;}
+  if(file.size>200*1024*1024){toast('单次转换上限为 200 MB');return;}
+
+  const previous=button.textContent; button.disabled=true; button.textContent='正在转换…';
+  status.textContent='正在本机转换；文件较多时可能需要数分钟，请不要关闭页面。'; status.className='conversion-status';
+  try{
+    const res=await fetch(`/api/convert/word-to-pdf?filename=${encodeURIComponent(file.name)}`,{
+      method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file,
+    });
+    if(!res.ok)throw new Error(await responseErrorMessage(res));
+    const blob=await res.blob(); const count=res.headers.get('X-Converted-Files')||'1';
+    saveDownload(blob,responseFilename(res,file.name.replace(/\.(docx|zip)$/i,' - PDF.$1')));
+    status.textContent=`转换完成：共生成 ${count} 个 PDF。`; status.className='conversion-status ok'; toast('PDF 已生成');
+  }catch(error){
+    status.textContent=error.message||'转换失败，请检查文件。'; status.className='conversion-status warn'; toast('转换失败');
+  }finally{
+    button.textContent=previous; button.disabled=!pdfConversionAvailable||!input.files.length;
+  }
 }
 
 function escapeHtml(s=''){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
@@ -334,5 +385,11 @@ $('#addEntityBtn').onclick=()=>addEntity(); $('#addPersonBtn').onclick=()=>addPe
 $('#generateChecklistBtn').onclick=()=>downloadEndpoint('/api/generate/checklist','A1 Signing Master Checklist.docx');
 $('#generateMyPackBtn').onclick=()=>downloadEndpoint(`/api/generate/pack?side=${$('#representedSide').value}`,'A1 signing pages.zip');
 $('#generateAllPackBtn').onclick=()=>downloadEndpoint('/api/generate/pack?side=all','A1 signing pages - ALL.zip');
+$('#wordToPdfInput').onchange=()=>{
+  const file=$('#wordToPdfInput').files[0];
+  $('#wordToPdfFileName').textContent=file?`${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`:'尚未选择文件';
+  $('#convertWordToPdfBtn').disabled=!pdfConversionAvailable||!file;
+};
+$('#convertWordToPdfBtn').onclick=convertWordToPdf;
 
-newProject(); loadProjectList();
+newProject(); loadProjectList(); refreshWordToPdfStatus();

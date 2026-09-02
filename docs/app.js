@@ -336,13 +336,15 @@ $('#generateMyPackBtn').onclick=()=>downloadEndpoint(`/api/generate/pack?side=${
 $('#generateAllPackBtn').onclick=()=>downloadEndpoint('/api/generate/pack?side=all','A1 signing pages - ALL.zip');
 
 function activateStaticPagesPreview(){
-  const backendButtons=['saveProjectBtn','refreshPreviewBtn','generateChecklistBtn','generateMyPackBtn','generateAllPackBtn'];
+  const backendButtons=['saveProjectBtn','refreshPreviewBtn','generateChecklistBtn','generateMyPackBtn','generateAllPackBtn','convertWordToPdfBtn'];
   backendButtons.forEach(id=>{
     const button=document.getElementById(id);
     if(!button)return;
     button.disabled=true;
     button.title='此功能需要本地 FastAPI 后端';
   });
+  const converterInput=$('#wordToPdfInput');
+  if(converterInput){converterInput.disabled=true;}
   $('#projectList').innerHTML='<div class="project-item"><div class="name">GitHub Pages 预览模式</div><div class="time">不保存项目资料</div></div>';
 }
 
